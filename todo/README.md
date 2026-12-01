@@ -6,7 +6,7 @@ A small todo list you can run on your machine and deploy with
 describes: one project with three Berthy apps. Dev and prod can share one
 agent; each environment has its own overlay network (`todo-dev`, `todo-prod`).
 
-This walkthrough uses [Berthy v0.8.0](https://github.com/fredimachado/berthy/releases/tag/v0.8.0).
+This walkthrough uses [Berthy v0.9.1](https://github.com/fredimachado/berthy/releases/tag/v0.9.1).
 The manifests need v0.8.0 or later because they name the server.
 
 | Berthy app | Kind | What it is |
