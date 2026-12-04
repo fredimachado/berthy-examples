@@ -99,7 +99,7 @@ jobs:
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          printf '%s\n' "$DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$'
+          grep -Eq '^sha256:[0-9a-f]{64}$' <<<"$DIGEST"
           docker buildx imagetools inspect "$IMAGE@$DIGEST" | tee inspect.txt
           grep -q "linux/amd64" inspect.txt
           grep -q "linux/arm64" inspect.txt
