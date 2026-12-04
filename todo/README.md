@@ -6,8 +6,10 @@ A small todo list you can run on your machine and deploy with
 describes: one project with three Berthy apps. Dev and prod can share one
 agent; each environment has its own overlay network (`todo-dev`, `todo-prod`).
 
-This walkthrough uses [Berthy v0.9.1](https://github.com/fredimachado/berthy/releases/tag/v0.9.1).
-The manifests need v0.8.0 or later because they name the server.
+This walkthrough uses [Berthy v1.0.0](https://github.com/fredimachado/berthy/releases/tag/v1.0.0).
+The manifests need v0.8.0 or later because they name the server. If an agent
+is already on an older release, run `berthy state-backup` before upgrading: a
+v1.0.0 agent's state cannot be opened by an older agent.
 
 | Berthy app | Kind | What it is |
 | --- | --- | --- |
@@ -126,8 +128,10 @@ explains every step. This is the short path for the `dev` environment.
 `BERTHY_ENV` sets the default for the commands below. Pass `-e prod` to
 target prod for one command.
 
-**You need** a Linux server with systemd, a private address on it (this README
-uses `10.0.0.5`), an account that is root or has `sudo` without a password, and
+**You need** a Linux server with systemd, a private address on it that stays
+the same (a static address or a DHCP reservation; this README uses `10.0.0.5`;
+if the address changes, the agent stops with `this server does not have that
+address`), an account that is root or has `sudo` without a password, and
 the `berthy` CLI on your machine.
 
 1. **Make a token that can pull the image.** In GitHub, make a personal access
