@@ -276,6 +276,13 @@ S3-compatible storage, Cloudflare ingress, probes, Telegram alerts and
 telemetry. `berthy/berthy.prod.yml` says which blocks and where to find them.
 The guide's steps 7 to 10 add them.
 
+## Upgrade notes
+
+`postgres` is `stateful: true`. A change that recreates its container, such as
+the json-file `logging` options on `deploy/postgres.yml`, needs
+`berthy deploy postgres --allow-recreate` with an admin token. Redis is not
+stateful; its logging change deploys without that flag.
+
 ## See which replica answered
 
 When the API runs more than one replica, each response says which container

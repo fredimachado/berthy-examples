@@ -19,6 +19,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     # No ports are published. The API reaches the database by its alias.
     networks:
       todo:
