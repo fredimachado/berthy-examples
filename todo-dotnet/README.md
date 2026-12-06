@@ -3,15 +3,16 @@
 A .NET todo list beside the Go [`todo/`](../todo/README.md) example. Run it
 locally with [Aspire](https://aspire.dev): Postgres 17, Redis 7, an ASP.NET Core
 API, and a React page through Vite. Publish one directory that contains the API
-and the built static site. This example is Aspire-first; Berthy manifests for it
-are not part of this walkthrough (the Berthy
-[user guide](https://github.com/fredimachado/berthy/blob/main/docs/user-guide.md)
-still deploys the Go `todo/` app).
+and the built static site. This example is Aspire-first: unlike the Go `todo/`
+app, it has no hand-written Berthy manifest. The AppHost generates one with
+[Berthy.Aspire.Hosting](https://www.nuget.org/packages/Berthy.Aspire.Hosting) and
+deploys it (see [Deploy with Berthy](#deploy-with-berthy)).
 
 ```
 todo-dotnet/
   Api/                 ASP.NET Core 11 API, EF Core migrations, published wwwroot
   AppHost/             Scoped C# Aspire AppHost (Postgres, Redis, migrate, api, web)
+    .berthy/           berthy.dev.yml overlay; aspire publish/deploy generates the rest (git-ignored)
   Tests/               xUnit contract and integration tests
   web/                 React + Vite SPA and Playwright suite
   scripts/             smoke.ps1 and verify.ps1 drivers
@@ -122,6 +123,45 @@ dotnet test todo-dotnet/Tests/Todo.Tests.csproj --configuration Release
 Ordinary `dotnet build` / `dotnet test` do not require Node or browsers. The
 frontend install and Vite build run at `dotnet publish` time (or via the npm
 commands above).
+
+## Deploy with Berthy
+
+The AppHost references `Berthy.Aspire.Hosting`, which turns the app model into
+a Berthy manifest for the project `todo-dotnet`:
+
+- `api` becomes an image app, `ghcr.io/fredimachado/todo-dotnet-api`, with
+  `/health` as its readiness check. It serves the built React page from
+  `wwwroot`, so `web` (the Vite dev server) is not deployed.
+- `postgres` and `redis` become Compose apps. Postgres keeps its data in the
+  `todo-pgdata` volume, so it is `stateful`.
+- `migrate` runs and exits, which a Berthy image app cannot do. The hand-written
+  `AppHost/.berthy/berthy.dev.yml` runs `Todo.Api migrate` as the api's
+  `pre_deploy` hook instead.
+
+`aspire publish` writes `berthy.yml` and `compose/` into `AppHost/.berthy`.
+`aspire deploy` publishes again, builds and pushes the api image, and runs
+`berthy deploy` with the pushed digest. The generated files are git-ignored,
+because every deploy writes them fresh; only the overlay is committed.
+
+Once per environment, set up the server, generate the database passwords, and
+store a GitHub token (classic, `read:packages`) the agent pulls the image with.
+The secret needs the image to exist on GHCR, so push once first:
+
+```powershell
+cd todo-dotnet/AppHost
+aspire publish -o .berthy
+berthy setup -e dev --host <user>@<server> --manifest-dir .berthy
+berthy secret generate -e dev --manifest-dir .berthy
+aspire do push -o .berthy      # needs docker login ghcr.io with write:packages
+berthy secret set GHCR_TOKEN --registry ghcr.io --project todo-dotnet -e dev
+```
+
+Then each deploy is:
+
+```powershell
+cd todo-dotnet/AppHost
+aspire deploy -o .berthy
+```
 
 ## Releases and the Go image
 
