@@ -1,0 +1,148 @@
+name: todo-dotnet release
+
+# Every push to main that changes todo-dotnet and passes its checks publishes a
+# version, v1.0.<run number of this workflow>: the image
+# ghcr.io/fredimachado/todo-dotnet-api, a git tag todo-dotnet-v1.0.N on the built
+# commit and a GitHub release with the same name, whose notes carry the image
+# digest. The tag prefix keeps these apart from the Go todo-api releases (v1.0.N).
+#
+# The checks come from todo-dotnet.yml, called as the first job, for the same
+# reason release.yml calls ci.yml: the tests run on the commit that is published.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "todo-dotnet/**"
+      - "!todo-dotnet/**.md"
+      - ".github/workflows/todo-dotnet.yml"
+      - ".github/workflows/todo-dotnet-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, in push order (see release.yml).
+concurrency:
+  group: todo-dotnet-release
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/fredimachado/todo-dotnet-api
+  VERSION: v1.0.${{ github.run_number }}
+  RELEASE: todo-dotnet-v1.0.${{ github.run_number }}
+
+jobs:
+  checks:
+    name: Checks
+    permissions:
+      contents: read
+    uses: ./.github/workflows/todo-dotnet.yml
+
+  publish:
+    name: Publish ${{ format('todo-dotnet-v1.0.{0}', github.run_number) }}
+    needs: checks
+    # Never publish from a branch other than main, even when started by hand.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and the release
+      packages: write # push the image
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
+        with:
+          dotnet-version: '11.0.x'
+
+      # dotnet publish builds the React page into wwwroot with npm.
+      - name: Set up Node
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: todo-dotnet/web/package-lock.json
+
+      # The .NET SDK pushes with the credentials docker login stores.
+      - name: Log in to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The SDK builds the image itself (no Dockerfile), as aspire deploy does,
+      # for both architectures, as one index. -m:1 runs the two architecture
+      # builds one after the other: each runs npm ci in todo-dotnet/web.
+      - name: Build and push the image
+        run: |
+          short=$(git rev-parse --short=7 HEAD)
+          dotnet publish todo-dotnet/Api/Todo.Api.csproj -c Release -t:PublishContainer -m:1 \
+            -p:Version="${VERSION#v}" \
+            -p:RuntimeIdentifiers='"linux-x64;linux-arm64"' \
+            -p:ContainerRuntimeIdentifiers='"linux-x64;linux-arm64"' \
+            -p:ContainerRegistry=ghcr.io \
+            -p:ContainerRepository="${IMAGE#ghcr.io/}" \
+            -p:ContainerImageTags="\"$VERSION;latest;sha-$short\""
+
+      # Check what was pushed, by digest, the way Berthy will pull it.
+      - name: Check the pushed image
+        id: image
+        run: |
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' | jq -r .digest)
+          grep -Eq '^sha256:[0-9a-f]{64}$' <<<"$digest"
+          docker buildx imagetools inspect "$IMAGE@$digest" | tee inspect.txt
+          grep -q "linux/amd64" inspect.txt
+          grep -q "linux/arm64" inspect.txt
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Write the release notes
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          short=$(git rev-parse --short=7 HEAD)
+          cat > notes.md <<EOF
+          Todo API (.NET) \`$VERSION\`, built from commit \`$GITHUB_SHA\`.
+
+          ## Image
+
+          \`\`\`
+          $IMAGE:$VERSION
+          $IMAGE:latest
+          $IMAGE:sha-$short
+          $IMAGE@$DIGEST
+          \`\`\`
+
+          Digest: \`$DIGEST\` (linux/amd64 and linux/arm64)
+
+          ## Deploy with Berthy
+
+          Publish the manifest from \`todo-dotnet/AppHost\`, then deploy this version:
+
+          \`\`\`
+          aspire publish -o .berthy
+          berthy deploy api -e dev --manifest-dir .berthy --version $DIGEST
+          \`\`\`
+
+          See [todo-dotnet/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/todo-dotnet/README.md) for the whole walk-through.
+          EOF
+          cat notes.md
+
+      # --latest=false: the repository's Latest release stays the Go todo-api one.
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          if gh release view "$RELEASE" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # A re-run of this workflow run: the release exists, so update its notes.
+            gh release edit "$RELEASE" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+          else
+            gh release create "$RELEASE" --repo "$GITHUB_REPOSITORY" --latest=false \
+              --target "$GITHUB_SHA" --title "$RELEASE" --notes-file notes.md
+          fi
+          echo "Published $RELEASE: $IMAGE@$DIGEST" >> "$GITHUB_STEP_SUMMARY"

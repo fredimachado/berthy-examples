@@ -163,11 +163,28 @@ cd todo-dotnet/AppHost
 aspire deploy -o .berthy
 ```
 
-## Releases and the Go image
+## Releases
 
-Pushes to `main` that change non-Markdown files still run the repository
-[release workflow](../.github/workflows/release.yml), which publishes the Go
-`todo-api` image. A .NET-only change can therefore trigger a Go image release.
-Restricting that trigger is a separate decision. The
-[todo-dotnet workflow](../.github/workflows/todo-dotnet.yml) covers this example
-on its own paths.
+Every push to `main` that changes `todo-dotnet` (other than Markdown) runs the
+[todo-dotnet release workflow](../.github/workflows/todo-dotnet-release.yml).
+It runs the [todo-dotnet checks](../.github/workflows/todo-dotnet.yml) on that
+commit and, when they pass, publishes version `v1.0.N`, where `N` is the run
+number of that workflow:
+
+- `ghcr.io/fredimachado/todo-dotnet-api` for `linux/amd64` and `linux/arm64`,
+  built by the .NET SDK as `aspire deploy` builds it, with the tags `v1.0.N`,
+  `latest` and `sha-<short commit>`;
+- the git tag and GitHub release `todo-dotnet-v1.0.N`, whose notes carry the
+  image digest. The prefix keeps them apart from the Go `todo-api` releases.
+
+`aspire deploy` still builds and pushes its own image and deploys it by digest.
+To deploy a released version instead, publish the manifest and pass the digest:
+
+```powershell
+cd todo-dotnet/AppHost
+aspire publish -o .berthy
+berthy deploy api -e dev --manifest-dir .berthy --version sha256:<digest>
+```
+
+The Go [release workflow](../.github/workflows/release.yml) still runs on any
+non-Markdown change, so a .NET-only change also publishes a Go image.
