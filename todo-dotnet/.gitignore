@@ -1,6 +1,7 @@
 **/bin/
 **/obj/
 .aspire/
+.vs/
 *.user
 *.DotSettings.user
 web/node_modules/
