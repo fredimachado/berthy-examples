@@ -3,7 +3,7 @@
 #:package Aspire.Hosting.JavaScript@17.0.0
 #:package Aspire.Hosting.PostgreSQL@17.0.0
 #:package Aspire.Hosting.Redis@17.0.0
-#:package Berthy.Aspire.Hosting@0.1.0
+#:package Berthy.Aspire.Hosting@0.1.1
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -31,7 +31,7 @@ var api = builder.AddDotnetProject("api", "../Api/Todo.Api.csproj")
     .WithReference(redis)
     .WaitFor(database)
     .WaitFor(redis)
-    .WithHttpProbe(ProbeType.Readiness, "/health") // also registers the /health health check Aspire waits on
+    .WithHttpHealthCheck("/health") // Aspire waits on it locally; deployed, it becomes the Berthy readiness check
     .WithRemoteImageName("todo-dotnet-api");
 #pragma warning restore ASPIREPIPELINES003
 
