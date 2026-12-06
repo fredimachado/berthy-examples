@@ -1,0 +1,8 @@
+<Solution>
+  <!-- The AppHost is a file-based app (apphost.cs, no project file): listed here as a file. -->
+  <Folder Name="/AppHost/">
+    <File Path="AppHost/apphost.cs" />
+  </Folder>
+  <Project Path="Api/Todo.Api.csproj" />
+  <Project Path="Tests/Todo.Tests.csproj" />
+</Solution>
