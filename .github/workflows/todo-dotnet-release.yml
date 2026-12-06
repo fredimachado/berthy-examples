@@ -125,7 +125,7 @@ jobs:
 
           \`\`\`
           aspire publish -o .berthy
-          berthy deploy api -e dev --manifest-dir .berthy --version $DIGEST
+          berthy deploy api -e dev --version $DIGEST
           \`\`\`
 
           See [todo-dotnet/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/todo-dotnet/README.md) for the whole walk-through.

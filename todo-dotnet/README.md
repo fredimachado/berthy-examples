@@ -150,8 +150,8 @@ The secret needs the image to exist on GHCR, so push once first:
 ```powershell
 cd todo-dotnet/AppHost
 aspire publish -o .berthy
-berthy setup -e dev --host <user>@<server> --manifest-dir .berthy
-berthy secret generate -e dev --manifest-dir .berthy
+berthy setup -e dev --host <user>@<server>
+berthy secret generate -e dev
 aspire do push -o .berthy      # needs docker login ghcr.io with write:packages
 berthy secret set GHCR_TOKEN --registry ghcr.io --project todo-dotnet -e dev
 ```
@@ -183,7 +183,7 @@ To deploy a released version instead, publish the manifest and pass the digest:
 ```powershell
 cd todo-dotnet/AppHost
 aspire publish -o .berthy
-berthy deploy api -e dev --manifest-dir .berthy --version sha256:<digest>
+berthy deploy api -e dev --version sha256:<digest>
 ```
 
 The Go [release workflow](../.github/workflows/release.yml) still runs on any
