@@ -1,5 +1,6 @@
 rules:
-  # release.yml calls ci.yml with ./.github/workflows/ci.yml (and todo-dotnet-release.yml\n  # calls todo-dotnet.yml the same way), which GitHub
+  # release.yml calls ci.yml with ./.github/workflows/ci.yml (and todo-dotnet-release.yml
+  # calls todo-dotnet.yml the same way), which GitHub
   # resolves to the same commit. That is the point: the tests run on the commit
   # that gets published.
   self-repository:
