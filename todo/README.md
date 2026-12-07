@@ -19,7 +19,7 @@ uses Berthy, follow the notes of that release.
 ```
 todo/
   api/                Go module: the API, its migrations, tests and Dockerfile
-  kedgr/              the Kedgr manifests: kedgr.yml, kedgr.dev.yml, kedgr.prod.yml, deploy/*.yml
+  .kedgr/             the Kedgr manifests: kedgr.yml, kedgr.dev.yml, kedgr.prod.yml, deploy/*.yml
   compose.dev.yml     run everything on your machine with Docker Compose
 ```
 
@@ -140,11 +140,11 @@ the `kedgr` CLI on your machine.
 
 2. **Set up the server.** First edit `servers.web1` in `kedgr.dev.yml` and
    `kedgr.prod.yml` to your server (both environments share one server in this
-   walkthrough). Then run setup from the manifests' folder so Kedgr finds the
-   project and can ask for secrets.
+   walkthrough). Then run setup from the `todo` folder. Kedgr reads
+   `.kedgr/kedgr.yml` there, so it finds the project and can ask for secrets.
 
    ```bash
-   cd todo/kedgr
+   cd todo
    export KEDGR_ENV=dev
    kedgr setup
    ```
@@ -216,7 +216,7 @@ the `kedgr` CLI on your machine.
    checkout is refused.
 
    In CI and scripts, give the digest yourself. Copy it from the release notes
-   (still from `todo/kedgr`):
+   (still from `todo`):
 
    ```bash
    kedgr deploy api -e prod --version sha256:<digest from the release notes>
@@ -244,7 +244,7 @@ the `kedgr` CLI on your machine.
    it answers as `api-web:8080` (Swarm service `todo-dev-api-web`). To use it
    from a browser, either publish it with Kedgr's managed ingress (a
    Cloudflare Tunnel: uncomment `ingress` and `hostnames` in
-   `kedgr/kedgr.prod.yml` and follow step 7 of the guide), or look at it
+   `.kedgr/kedgr.prod.yml` and follow step 7 of the guide), or look at it
    through an SSH tunnel with a throwaway container on the server. When the
    selected manifest enables managed ingress, setup also asks for the
    Cloudflare API token.
@@ -269,7 +269,7 @@ the `kedgr` CLI on your machine.
 
 The prod overlay leaves out what needs services of your own: backups to
 S3-compatible storage, Cloudflare ingress, probes, Telegram alerts and
-telemetry. `kedgr/kedgr.prod.yml` says which blocks and where to find them.
+telemetry. `.kedgr/kedgr.prod.yml` says which blocks and where to find them.
 The guide's steps 7 to 10 add them.
 
 ## Upgrade notes

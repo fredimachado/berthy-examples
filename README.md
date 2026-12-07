@@ -22,7 +22,7 @@ Docker image.
 
 To validate the Todo manifests locally, install the
 [Kedgr CLI](https://github.com/fredimachado/kedgr/releases) and run
-`kedgr config validate -e dev --manifest-dir todo/kedgr`, then repeat
+`kedgr config validate -e dev --manifest-dir todo/.kedgr`, then repeat
 with `-e prod`.
 
 For the user guide, see the
