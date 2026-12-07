@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -7,7 +8,7 @@ namespace Todo.Tests;
 
 public sealed class AppHostGateTests
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(4);
+    internal static readonly TimeSpan Timeout = TimeSpan.FromMinutes(4);
 
     private static readonly string AppHostPath = Path.GetFullPath(
         Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "AppHost", "apphost.cs"));
@@ -291,9 +292,16 @@ internal sealed class AspireHost : IAsyncDisposable
         return new AspireHost(appHostPath, pid);
     }
 
+    // aspire wait gives up after 120s by default, before the test's own budget runs out. On a cold
+    // runner the first AppHost pulls postgres and redis while Testcontainers pulls them too, which
+    // can take longer than that, so the wait runs until the test's token cancels it instead.
     public Task WaitAsync(string resource, string status, CancellationToken cancellationToken) =>
         RunAspireCheckedAsync(
-            ["wait", resource, "--status", status, "--apphost", _appHostPath, "--non-interactive", "--nologo"],
+            [
+                "wait", resource, "--status", status,
+                "--timeout", ((int)AppHostGateTests.Timeout.TotalSeconds).ToString(CultureInfo.InvariantCulture),
+                "--apphost", _appHostPath, "--non-interactive", "--nologo",
+            ],
             cancellationToken);
 
     public async Task<int> WaitForExitCodeAsync(string resource, CancellationToken cancellationToken)

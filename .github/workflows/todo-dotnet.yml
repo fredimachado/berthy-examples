@@ -49,6 +49,15 @@ jobs:
           echo "$HOME/.dotnet/tools" | Out-File -FilePath $env:GITHUB_PATH -Append
           aspire --version
 
+      # The AppHost gate tests and the Testcontainers fixture start at the same time and both
+      # need these images; pulling them first keeps a cold pull out of either test's timeout.
+      - name: Pull Postgres and Redis images
+        run: |
+          docker pull postgres:17
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          docker pull redis:7
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: .NET tests
         run: |
           dotnet test todo-dotnet/Tests/Todo.Tests.csproj --configuration Release
