@@ -4,20 +4,24 @@ A .NET todo list beside the Go [`todo/`](../todo/README.md) example. Run it
 locally with [Aspire](https://aspire.dev): Postgres 17, Redis 7, an ASP.NET Core
 API, and a React page through Vite. Publish one directory that contains the API
 and the built static site. This example is Aspire-first: unlike the Go `todo/`
-app, it has no hand-written Berthy manifest. The AppHost generates one with
-[Berthy.Aspire.Hosting](https://www.nuget.org/packages/Berthy.Aspire.Hosting) and
-deploys it (see [Deploy with Berthy](#deploy-with-berthy)).
+app, it has no hand-written Kedgr manifest. The AppHost generates one with
+[Kedgr.Aspire.Hosting](https://www.nuget.org/packages/Kedgr.Aspire.Hosting) and
+deploys it (see [Deploy with Kedgr](#deploy-with-kedgr)).
 
-Berthy is now called [Kedgr](https://github.com/fredimachado/kedgr). This
-example still uses the Berthy names: `Berthy.Aspire.Hosting` writes
-`berthy.yml` and runs the `berthy` CLI. It moves to Kedgr when the Aspire
-package is published for Kedgr.
+This example uses Kedgr.Aspire.Hosting 0.2.0 and
+[Kedgr v2.0.0](https://github.com/fredimachado/kedgr/releases/tag/v2.0.0).
+Kedgr was called Berthy up to v1.0.1, and the package
+`Berthy.Aspire.Hosting` up to 0.1.2. To move a machine or a server that
+uses Berthy, follow the notes of that release. If you published this
+example before, move any overlay you wrote from
+`AppHost/.berthy/berthy.<env>.yml` to `AppHost/.kedgr/kedgr.<env>.yml`.
+Then delete the old `AppHost/.berthy` folder: nothing reads it now.
 
 ```
 todo-dotnet/
   Api/                 ASP.NET Core 11 API, EF Core migrations, published wwwroot
   AppHost/             Scoped C# Aspire AppHost (Postgres, Redis, migrate, api, web)
-    .berthy/           berthy.dev.yml overlay; aspire publish/deploy generates the rest (git-ignored)
+    .kedgr/            kedgr.dev.yml overlay; aspire publish/deploy generates the rest (git-ignored)
   Tests/               xUnit contract and integration tests
   web/                 React + Vite SPA and Playwright suite
   scripts/             smoke.ps1 and verify.ps1 drivers
@@ -129,23 +133,23 @@ Ordinary `dotnet build` / `dotnet test` do not require Node or browsers. The
 frontend install and Vite build run at `dotnet publish` time (or via the npm
 commands above).
 
-## Deploy with Berthy
+## Deploy with Kedgr
 
-The AppHost references `Berthy.Aspire.Hosting`, which turns the app model into
-a Berthy manifest for the project `todo-dotnet`:
+The AppHost references `Kedgr.Aspire.Hosting`, which turns the app model into
+a Kedgr manifest for the project `todo-dotnet`:
 
 - `api` becomes an image app, `ghcr.io/fredimachado/todo-dotnet-api`, with
   `/health` as its readiness check. It serves the built React page from
   `wwwroot`, so `web` (the Vite dev server) is not deployed.
 - `postgres` and `redis` become Compose apps. Postgres keeps its data in the
   `todo-pgdata` volume, so it is `stateful`.
-- `migrate` runs and exits, which a Berthy image app cannot do. The hand-written
-  `AppHost/.berthy/berthy.dev.yml` runs `Todo.Api migrate` as the api's
+- `migrate` runs and exits, which a Kedgr image app cannot do. The hand-written
+  `AppHost/.kedgr/kedgr.dev.yml` runs `Todo.Api migrate` as the api's
   `pre_deploy` hook instead.
 
-`aspire publish` writes `berthy.yml` and `compose/` into `AppHost/.berthy`.
+`aspire publish` writes `kedgr.yml` and `compose/` into `AppHost/.kedgr`.
 `aspire deploy` publishes again, builds and pushes the api image, and runs
-`berthy deploy` with the pushed digest. The generated files are git-ignored,
+`kedgr deploy` with the pushed digest. The generated files are git-ignored,
 because every deploy writes them fresh; only the overlay is committed.
 
 Once per environment, set up the server, generate the database passwords, and
@@ -154,18 +158,18 @@ The secret needs the image to exist on GHCR, so push once first:
 
 ```powershell
 cd todo-dotnet/AppHost
-aspire publish -o .berthy
-berthy setup -e dev --host <user>@<server>
-berthy secret generate -e dev
-aspire do push -o .berthy      # needs docker login ghcr.io with write:packages
-berthy secret set GHCR_TOKEN --registry ghcr.io --project todo-dotnet -e dev
+aspire publish -o .kedgr
+kedgr setup -e dev --host <user>@<server>
+kedgr secret generate -e dev
+aspire do push -o .kedgr      # needs docker login ghcr.io with write:packages
+kedgr secret set GHCR_TOKEN --registry ghcr.io --project todo-dotnet -e dev
 ```
 
 Then each deploy is:
 
 ```powershell
 cd todo-dotnet/AppHost
-aspire deploy -o .berthy
+aspire deploy -o .kedgr
 ```
 
 To tear the environment down:
@@ -175,12 +179,12 @@ cd todo-dotnet/AppHost
 aspire destroy
 ```
 
-It runs `berthy destroy` for `todo-dotnet/dev`: it logs the plan from a dry run
+It runs `kedgr destroy` for `todo-dotnet/dev`: it logs the plan from a dry run
 first, asks before it removes anything (`--yes` skips the question), then
 removes every app, stateful postgres included. It keeps the `todo-pgdata`
 volume, the secrets and the history, so a later `aspire deploy` brings the same
 data back. To delete the volume with the rest, add `.WithDestroyVolumes()` to
-`AddBerthyProject` in the AppHost.
+`AddKedgrProject` in the AppHost.
 
 ## Releases
 
@@ -201,8 +205,8 @@ To deploy a released version instead, publish the manifest and pass the digest:
 
 ```powershell
 cd todo-dotnet/AppHost
-aspire publish -o .berthy
-berthy deploy api -e dev --version sha256:<digest>
+aspire publish -o .kedgr
+kedgr deploy api -e dev --version sha256:<digest>
 ```
 
 The Go [release workflow](../.github/workflows/release.yml) still runs on any
