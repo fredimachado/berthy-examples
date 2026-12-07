@@ -16,8 +16,8 @@ ENV CGO_ENABLED=0
 RUN mkdir -p /out/app/bin \
  && GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
       -ldflags "-s -w \
-        -X github.com/fredimachado/berthy-examples/todo/api/internal/version.Version=${VERSION} \
-        -X github.com/fredimachado/berthy-examples/todo/api/internal/version.Commit=${COMMIT}" \
+        -X github.com/fredimachado/kedgr-examples/todo/api/internal/version.Version=${VERSION} \
+        -X github.com/fredimachado/kedgr-examples/todo/api/internal/version.Commit=${COMMIT}" \
       -o /out/app/bin/todo-api ./cmd/todo-api \
  # One binary, several names. The distroless image has no shell, so the links are made here.
  && for name in migrate warm-cache cleanup healthcheck; do ln -s todo-api "/out/app/bin/$name"; done
@@ -26,15 +26,15 @@ RUN mkdir -p /out/app/bin \
 FROM gcr.io/distroless/static-debian12:nonroot
 
 # This label links the GitHub Container Registry package to the repository.
-LABEL org.opencontainers.image.source="https://github.com/fredimachado/berthy-examples" \
-      org.opencontainers.image.description="Todo API for trying Berthy: Go, Postgres and Redis"
+LABEL org.opencontainers.image.source="https://github.com/fredimachado/kedgr-examples" \
+      org.opencontainers.image.description="Todo API for trying Kedgr: Go, Postgres and Redis"
 
 COPY --from=build /out/app /app
 WORKDIR /app
 ENV PORT=8080
 EXPOSE 8080
 
-# Berthy runs its own commands (migrate, warm-cache, cleanup) by replacing CMD,
+# Kedgr runs its own commands (migrate, warm-cache, cleanup) by replacing CMD,
 # so there is no ENTRYPOINT: an entrypoint would receive them as arguments.
 CMD ["/app/bin/todo-api"]
 

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fredimachado/berthy-examples/todo/api/internal/server"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo/memory"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/server"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo/memory"
 )
 
 type fixture struct {

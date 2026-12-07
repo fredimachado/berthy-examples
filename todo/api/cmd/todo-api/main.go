@@ -1,7 +1,7 @@
 // Command todo-api is the todo API and its helper commands in one binary.
 //
 // The image installs it as /app/bin/todo-api and links the other names to it,
-// so Berthy can run /app/bin/migrate, /app/bin/warm-cache, /app/bin/cleanup
+// so Kedgr can run /app/bin/migrate, /app/bin/warm-cache, /app/bin/cleanup
 // and /app/bin/healthcheck. The command comes from the name the binary was
 // started as, or from the first argument: todo-api migrate version.
 package main

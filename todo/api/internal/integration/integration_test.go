@@ -26,11 +26,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/fredimachado/berthy-examples/todo/api/internal/cache"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/migrate"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/server"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/store"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/cache"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/migrate"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/server"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/store"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo"
 )
 
 func target(t *testing.T) (pgURL, redisAddr string) {

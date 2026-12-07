@@ -2,7 +2,7 @@
 //
 // Migrations are numbered file pairs, NNNN_name.up.sql and NNNN_name.down.sql,
 // numbered 1, 2, 3 without gaps. The applied numbers live in the
-// schema_migrations table. Berthy runs this as its own deploy step
+// schema_migrations table. Kedgr runs this as its own deploy step
 // (migrate version, migrate up, migrate down-to N), never at app start.
 package migrate
 

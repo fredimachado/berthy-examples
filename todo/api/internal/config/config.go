@@ -1,4 +1,4 @@
-// Package config reads the settings the Berthy manifest passes as
+// Package config reads the settings the Kedgr manifest passes as
 // environment variables.
 package config
 
