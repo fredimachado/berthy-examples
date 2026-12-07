@@ -1,11 +1,11 @@
 # The todo app: one project, three apps. Each environment gets its own network
 # (default <project>-<environment>, for example todo-dev and todo-prod).
-# This is the base manifest. berthy.dev.yml and berthy.prod.yml change it per environment.
-# The apps are described in ../README.md; the manifest keys are in the Berthy user guide.
+# This is the base manifest. kedgr.dev.yml and kedgr.prod.yml change it per environment.
+# The apps are described in ../README.md; the manifest keys are in the Kedgr user guide.
 project: todo
-min_version: 0.8.0
+min_version: 2.0.0
 
-# Berthy can generate these passwords before the apps first deploy.
+# Kedgr can generate these passwords before the apps first deploy.
 secrets:
   POSTGRES_PASSWORD:
     generate: {format: hex}
@@ -24,7 +24,7 @@ apps:
   api:
     kind: image
     image: ghcr.io/fredimachado/todo-api
-    # `berthy deploy` without an app deploys the database and the cache first, then this app.
+    # `kedgr deploy` without an app deploys the database and the cache first, then this app.
     depends_on: [postgres, redis]
     roles:
       web:
@@ -87,8 +87,8 @@ apps:
 
 jobs:
   # Runs in the postgres container. It has no schedule, so it runs on demand
-  # (berthy job run dump-db), and it is the "before" step of a volume backup
-  # when you add one (see the note in berthy.prod.yml).
+  # (kedgr job run dump-db), and it is the "before" step of a volume backup
+  # when you add one (see the note in kedgr.prod.yml).
   dump-db:
     app: postgres
     service: postgres
