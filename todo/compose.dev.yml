@@ -5,8 +5,8 @@
 #   docker compose -f todo/compose.dev.yml down -v      # stop and delete the data
 #
 # DEV ONLY. The passwords below are throwaway values for a laptop. Nothing
-# here is published except the API on localhost. Berthy deploys never use this
-# file: they use todo/berthy/.
+# here is published except the API on localhost. Kedgr deploys never use this
+# file: they use todo/kedgr/.
 name: todo-dev
 
 x-api: &api
@@ -50,7 +50,7 @@ services:
       timeout: 3s
       retries: 10
 
-  # In production Berthy runs the migrations as their own deploy step. Here a
+  # In production Kedgr runs the migrations as their own deploy step. Here a
   # one-off service does it, and the API starts after it has finished.
   migrate:
     <<: *api

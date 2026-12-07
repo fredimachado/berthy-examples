@@ -9,7 +9,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo"
 )
 
 // Key is the Redis key of the cached list.

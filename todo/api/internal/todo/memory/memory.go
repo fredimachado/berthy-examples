@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo"
 )
 
 // ErrDown is what a stand-in returns once Fail is set.

@@ -94,7 +94,7 @@ jobs:
             VERSION=${{ env.VERSION }}
             COMMIT=${{ github.sha }}
 
-      # Check what was pushed, by digest, the way Berthy will pull it.
+      # Check what was pushed, by digest, the way Kedgr will pull it.
       - name: Check the pushed image
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -125,20 +125,20 @@ jobs:
 
           Digest: \`$DIGEST\` (linux/amd64 and linux/arm64)
 
-          ## Deploy with Berthy
+          ## Deploy with Kedgr
 
-          Run these from \`todo/berthy\`, so the manifest selects the project.
+          Run these from \`todo/kedgr\`, so the manifest selects the project.
 
           Dev takes a tag:
 
           \`\`\`
-          berthy deploy api -e dev --version $VERSION
+          kedgr deploy api -e dev --version $VERSION
           \`\`\`
 
           Prod is protected. Paste this digest command in CI or any other automation:
 
           \`\`\`
-          berthy deploy api -e prod --version $DIGEST
+          kedgr deploy api -e prod --version $DIGEST
           \`\`\`
 
           See [todo/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/todo/README.md) for the whole walk-through.

@@ -149,14 +149,14 @@ jobs:
           REDIS_PASSWORD: ci-only
         run: |
           docker compose -f todo/compose.dev.yml config --quiet
-          docker compose -f todo/berthy/deploy/postgres.yml config --quiet
-          docker compose -f todo/berthy/deploy/redis.yml config --quiet
+          docker compose -f todo/kedgr/deploy/postgres.yml config --quiet
+          docker compose -f todo/kedgr/deploy/redis.yml config --quiet
 
-  # The Berthy manifests are checked with `berthy config validate`, which needs
-  # the berthy CLI. This workflow does not install it, so that check is not run
+  # The Kedgr manifests are checked with `kedgr config validate`, which needs
+  # the kedgr CLI. This workflow does not install it, so that check is not run
   # here. Run it on your machine before you push a manifest change:
-  #   berthy config validate -e dev  --manifest-dir todo/berthy
-  #   berthy config validate -e prod --manifest-dir todo/berthy
+  #   kedgr config validate -e dev  --manifest-dir todo/kedgr
+  #   kedgr config validate -e prod --manifest-dir todo/kedgr
 
   lint-actions:
     name: GitHub Actions audit

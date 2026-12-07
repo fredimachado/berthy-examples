@@ -17,16 +17,16 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/fredimachado/berthy-examples/todo/api/internal/cache"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/config"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/migrate"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/server"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/store"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/version"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/cache"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/config"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/migrate"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/server"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/store"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/version"
 )
 
-// shutdownTimeout stays under the 30s drain_timeout of the Berthy manifest.
+// shutdownTimeout stays under the 30s drain_timeout of the Kedgr manifest.
 const shutdownTimeout = 25 * time.Second
 
 func newLogger(w io.Writer, level slog.Level) *slog.Logger {
@@ -136,7 +136,7 @@ func runMigrate(ctx context.Context, args []string, e env) error {
 		if err != nil {
 			return err
 		}
-		// Berthy stores this line as the schema state and passes it back to down-to.
+		// Kedgr stores this line as the schema state and passes it back to down-to.
 		fmt.Fprintln(e.stdout, v)
 	case "up":
 		applied, err := m.Up(ctx)

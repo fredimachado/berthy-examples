@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo"
 )
 
 //go:embed web/index.html

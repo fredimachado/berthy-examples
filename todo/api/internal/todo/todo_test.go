@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo"
-	"github.com/fredimachado/berthy-examples/todo/api/internal/todo/memory"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo"
+	"github.com/fredimachado/kedgr-examples/todo/api/internal/todo/memory"
 )
 
 func newService() (*todo.Service, *memory.Store, *memory.Cache) {

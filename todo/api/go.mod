@@ -1,4 +1,4 @@
-module github.com/fredimachado/berthy-examples/todo/api
+module github.com/fredimachado/kedgr-examples/todo/api
 
 go 1.25.8
 
