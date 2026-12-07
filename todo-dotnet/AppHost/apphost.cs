@@ -3,7 +3,7 @@
 #:package Aspire.Hosting.JavaScript@17.0.0
 #:package Aspire.Hosting.PostgreSQL@17.0.0
 #:package Aspire.Hosting.Redis@17.0.0
-#:package Berthy.Aspire.Hosting@0.1.1
+#:package Berthy.Aspire.Hosting@0.1.2
 
 var builder = DistributedApplication.CreateBuilder(args);
 

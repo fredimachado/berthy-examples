@@ -163,6 +163,20 @@ cd todo-dotnet/AppHost
 aspire deploy -o .berthy
 ```
 
+To tear the environment down:
+
+```powershell
+cd todo-dotnet/AppHost
+aspire destroy
+```
+
+It runs `berthy destroy` for `todo-dotnet/dev`: it logs the plan from a dry run
+first, asks before it removes anything (`--yes` skips the question), then
+removes every app, stateful postgres included. It keeps the `todo-pgdata`
+volume, the secrets and the history, so a later `aspire deploy` brings the same
+data back. To delete the volume with the rest, add `.WithDestroyVolumes()` to
+`AddBerthyProject` in the AppHost.
+
 ## Releases
 
 Every push to `main` that changes `todo-dotnet` (other than Markdown) runs the
