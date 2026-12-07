@@ -1,13 +1,13 @@
-# berthy-examples
+# kedgr-examples
 
-Small, real apps to try [Berthy](https://github.com/fredimachado/berthy) with:
-the code, the Berthy manifests, CI and a release pipeline that publishes the
+Small, real apps to try [Kedgr](https://github.com/fredimachado/kedgr) with:
+the code, the Kedgr manifests, CI and a release pipeline that publishes the
 Docker image.
 
 | Example | What it is |
 | --- | --- |
-| [`todo/`](todo/README.md) | A todo list: a Go API with Postgres and Redis. It is the app the Berthy [user guide](https://github.com/fredimachado/berthy/blob/main/docs/user-guide.md) deploys. Run it locally with Docker Compose, deploy it with Berthy, ship new versions from GitHub Actions. |
-| [`todo-dotnet/`](todo-dotnet/README.md) | The same todo list as an Aspire-first ASP.NET Core API with Postgres, Redis, and a React SPA. Run it locally with Aspire; publish one directory that serves the API and static site. |
+| [`todo/`](todo/README.md) | A todo list: a Go API with Postgres and Redis. It is the app the Kedgr [user guide](https://github.com/fredimachado/kedgr/blob/main/docs/user-guide.md) deploys. Run it locally with Docker Compose, deploy it with Kedgr, ship new versions from GitHub Actions. |
+| [`todo-dotnet/`](todo-dotnet/README.md) | The same todo list as an Aspire-first ASP.NET Core API with Postgres, Redis, and a React SPA. Run it locally with Aspire; publish one directory that serves the API and static site. It still deploys with Berthy, the name Kedgr had up to v1.0.1. |
 
 ## How the repository is built and released
 
@@ -18,14 +18,15 @@ Docker image.
   Markdown. It calls the CI workflow first. When that passes, it publishes
   `ghcr.io/fredimachado/todo-api` as `v1.0.N` (`N` is the workflow run number),
   `latest` and `sha-<commit>`, tags the commit `v1.0.N` and creates a GitHub
-  release with the image digest and the `berthy deploy` commands.
+  release with the image digest and the `kedgr deploy` commands.
 
-To validate the Todo manifests locally, install [Berthy v0.8.0 or later](https://github.com/fredimachado/berthy/releases)
-and run `berthy config validate -e dev --manifest-dir todo/berthy`, then repeat
+To validate the Todo manifests locally, install the
+[Kedgr CLI](https://github.com/fredimachado/kedgr/releases) and run
+`kedgr config validate -e dev --manifest-dir todo/kedgr`, then repeat
 with `-e prod`.
 
 For the user guide, see the
-[Berthy repository](https://github.com/fredimachado/berthy/blob/main/docs/user-guide.md).
+[Kedgr repository](https://github.com/fredimachado/kedgr/blob/main/docs/user-guide.md).
 
 ## License
 

@@ -8,6 +8,11 @@ app, it has no hand-written Berthy manifest. The AppHost generates one with
 [Berthy.Aspire.Hosting](https://www.nuget.org/packages/Berthy.Aspire.Hosting) and
 deploys it (see [Deploy with Berthy](#deploy-with-berthy)).
 
+Berthy is now called [Kedgr](https://github.com/fredimachado/kedgr). This
+example still uses the Berthy names: `Berthy.Aspire.Hosting` writes
+`berthy.yml` and runs the `berthy` CLI. It moves to Kedgr when the Aspire
+package is published for Kedgr.
+
 ```
 todo-dotnet/
   Api/                 ASP.NET Core 11 API, EF Core migrations, published wwwroot
