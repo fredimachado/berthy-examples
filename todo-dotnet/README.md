@@ -13,8 +13,9 @@ This example uses Kedgr.Aspire.Hosting 0.2.0 and
 Kedgr was called Berthy up to v1.0.1, and the package
 `Berthy.Aspire.Hosting` up to 0.1.2. To move a machine or a server that
 uses Berthy, follow the notes of that release. If you published this
-example before, delete the old `AppHost/.berthy` folder: nothing reads it
-now.
+example before, move any overlay you wrote from
+`AppHost/.berthy/berthy.<env>.yml` to `AppHost/.kedgr/kedgr.<env>.yml`.
+Then delete the old `AppHost/.berthy` folder: nothing reads it now.
 
 ```
 todo-dotnet/
