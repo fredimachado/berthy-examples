@@ -6,7 +6,7 @@
 #
 # DEV ONLY. The passwords below are throwaway values for a laptop. Nothing
 # here is published except the API on localhost. Kedgr deploys never use this
-# file: they use todo/kedgr/.
+# file: they use todo/.kedgr/.
 name: todo-dev
 
 x-api: &api

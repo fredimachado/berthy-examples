@@ -127,7 +127,7 @@ jobs:
 
           ## Deploy with Kedgr
 
-          Run these from \`todo/kedgr\`, so the manifest selects the project.
+          Run these from \`todo\`, so the manifest selects the project.
 
           Dev takes a tag:
 
