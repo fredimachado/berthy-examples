@@ -89,7 +89,7 @@ jobs:
             -p:ContainerRepository="${IMAGE#ghcr.io/}" \
             -p:ContainerImageTags="\"$VERSION;latest;sha-$short\""
 
-      # Check what was pushed, by digest, the way Berthy will pull it.
+      # Check what was pushed, by digest, the way Kedgr will pull it.
       - name: Check the pushed image
         id: image
         run: |
@@ -119,13 +119,13 @@ jobs:
 
           Digest: \`$DIGEST\` (linux/amd64 and linux/arm64)
 
-          ## Deploy with Berthy
+          ## Deploy with Kedgr
 
           Publish the manifest from \`todo-dotnet/AppHost\`, then deploy this version:
 
           \`\`\`
-          aspire publish -o .berthy
-          berthy deploy api -e dev --version $DIGEST
+          aspire publish -o .kedgr
+          kedgr deploy api -e dev --version $DIGEST
           \`\`\`
 
           See [todo-dotnet/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/todo-dotnet/README.md) for the whole walk-through.

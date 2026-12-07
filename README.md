@@ -7,7 +7,7 @@ Docker image.
 | Example | What it is |
 | --- | --- |
 | [`todo/`](todo/README.md) | A todo list: a Go API with Postgres and Redis. It is the app the Kedgr [user guide](https://github.com/fredimachado/kedgr/blob/main/docs/user-guide.md) deploys. Run it locally with Docker Compose, deploy it with Kedgr, ship new versions from GitHub Actions. |
-| [`todo-dotnet/`](todo-dotnet/README.md) | The same todo list as an Aspire-first ASP.NET Core API with Postgres, Redis, and a React SPA. Run it locally with Aspire; publish one directory that serves the API and static site. It still deploys with Berthy, the name Kedgr had up to v1.0.1. |
+| [`todo-dotnet/`](todo-dotnet/README.md) | The same todo list as an Aspire-first ASP.NET Core API with Postgres, Redis, and a React SPA. Run it locally with Aspire; publish one directory that serves the API and static site. Deploy it with Kedgr through `aspire deploy`. |
 
 ## How the repository is built and released
 

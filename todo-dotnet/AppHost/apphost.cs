@@ -3,18 +3,18 @@
 #:package Aspire.Hosting.JavaScript@17.0.0
 #:package Aspire.Hosting.PostgreSQL@17.0.0
 #:package Aspire.Hosting.Redis@17.0.0
-#:package Berthy.Aspire.Hosting@0.1.2
+#:package Kedgr.Aspire.Hosting@0.2.0
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-// aspire publish writes a Berthy manifest; aspire deploy pushes the api image to GHCR and runs berthy deploy.
+// aspire publish writes a Kedgr manifest; aspire deploy pushes the api image to GHCR and runs kedgr deploy.
 #pragma warning disable ASPIRECOMPUTE003 // AddContainerRegistry is experimental in Aspire 17
 builder.AddContainerRegistry("ghcr", "ghcr.io", "fredimachado");
 #pragma warning restore ASPIRECOMPUTE003
-builder.AddBerthyProject("todo-dotnet")
-    .WithDeployment(builder.Configuration["Berthy:Environment"] ?? "dev")
+builder.AddKedgrProject("todo-dotnet")
+    .WithDeployment(builder.Configuration["Kedgr:Environment"] ?? "dev")
     .WithRegistryCredential("ghcr.io", "fredimachado", "GHCR_TOKEN")
-    // .NET images have no HEALTHCHECK; Berthy needs one or a health setting on each image role.
+    // .NET images have no HEALTHCHECK; Kedgr needs one or a health setting on each image role.
     .ConfigureManifest(manifest => manifest.Apps["api"].Roles["web"].Health = new() { Uptime = "15s" });
 
 var postgres = builder.AddPostgres("postgres").WithImageTag("17");
@@ -31,12 +31,12 @@ var api = builder.AddDotnetProject("api", "../Api/Todo.Api.csproj")
     .WithReference(redis)
     .WaitFor(database)
     .WaitFor(redis)
-    .WithHttpHealthCheck("/health") // Aspire waits on it locally; deployed, it becomes the Berthy readiness check
+    .WithHttpHealthCheck("/health") // Aspire waits on it locally; deployed, it becomes the Kedgr readiness check
     .WithRemoteImageName("todo-dotnet-api");
 #pragma warning restore ASPIREPIPELINES003
 
-// Deployed, the api image serves the built page from wwwroot and Berthy runs "migrate" as a pre_deploy hook
-// (berthy.<env>.yml). migrate and the Vite dev server exist only when the AppHost runs locally.
+// Deployed, the api image serves the built page from wwwroot and Kedgr runs "migrate" as a pre_deploy hook
+// (kedgr.<env>.yml). migrate and the Vite dev server exist only when the AppHost runs locally.
 if (builder.ExecutionContext.IsRunMode)
 {
     // Gate tests: HoldMigrateUntilStarted=true → migrate waits for an explicit start (ColdStart ordering).
