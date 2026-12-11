@@ -18,6 +18,26 @@ registries:
     username: fredimachado
     password_secret: GHCR_TOKEN
 
+# Short names for command lines, for people at a terminal: `kedgr psql -e dev`.
+# Words typed after the name are added at the end, and each alias needs the
+# same token scope as the command it stands for. An overlay can replace one.
+aliases:
+  # Follow the API's logs. Add flags as usual: `kedgr tail -e dev --grep error`.
+  tail: logs api --role web --follow
+  # An interactive psql session in the database container (admin token).
+  psql: exec -i postgres --service postgres -- psql -U todo -d todo
+  # An interactive redis-cli in the cache container; it reads the password
+  # from REDISCLI_AUTH, set in deploy/redis.yml (admin token).
+  redis-cli: exec -i redis --service redis -- redis-cli
+  # Print the database schema version the running API sees (admin token).
+  schema: exec api --role web -- /app/bin/migrate version
+  # Warm the cache again without a deploy, as the post_deploy hook does (admin token).
+  warm: exec api --role web -- /app/bin/warm-cache
+  # Dump the database now with the dump-db job (deploy token).
+  dump: job run dump-db
+  # Wait up to 2 minutes for the API to be healthy, for scripts after a deploy.
+  ready: wait api --healthy --timeout 2m
+
 apps:
   # An image app: a stateless web service, run as a Swarm service named
   # todo-<environment>-api-web (for example todo-prod-api-web).

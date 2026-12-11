@@ -6,6 +6,8 @@ services:
     restart: unless-stopped
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # redis-cli reads its password from here, so `kedgr redis-cli` needs none.
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
     # A cache: nothing is saved to disk.
     command:
       - sh

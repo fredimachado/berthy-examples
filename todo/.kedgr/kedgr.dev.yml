@@ -10,3 +10,8 @@ apps:
     env:
       plain:
         LOG_LEVEL: debug
+
+# An overlay's alias replaces the base alias of the same name: in dev, `kedgr tail`
+# also prints the last 200 lines before it follows.
+aliases:
+  tail: logs api --role web --follow --tail 200
